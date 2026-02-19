@@ -37,5 +37,50 @@
     </div>
 </section>
 
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeJS - Functional Cooking</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>RecipeJS 🍳</h1>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search by title or ingredient...">
+            <button id="clear-search" style="display: none;">&times;</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="controls">
+            <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="vegetarian">Vegetarian</button>
+                <button class="filter-btn" data-filter="gluten-free">Gluten-Free</button>
+                <button class="filter-btn" data-filter="favorites">❤️ Favorites</button>
+            </div>
+            
+            <div class="sort-group">
+                <select id="sort-select">
+                    <option value="newest">Newest First</option>
+                    <option value="time-low">Time: Low to High</option>
+                    <option value="time-high">Time: High to Low</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="recipe-counter" class="counter">Showing 0 of 0 recipes</div>
+        
+        <div id="recipe-container" class="recipe-grid">
+            </div>
+    </main>
+
+    <script src="app.js"></script>
 </body>
 </html>

@@ -299,3 +299,139 @@ const RecipeApp = (() => {
 
 // Start the app
 RecipeApp.init();
+(function() {
+    // --- STATE ---
+    const state = {
+        recipes: [], // Loaded from your JSON/Array
+        currentFilter: 'all',
+        currentSort: 'newest',
+        searchQuery: '',
+        favorites: JSON.parse(localStorage.getItem('recipeFavorites')) || []
+    };
+
+    // --- DOM REFERENCES ---
+    const container = document.querySelector('#recipe-container');
+    const searchInput = document.querySelector('#search-input');
+    const clearSearchBtn = document.querySelector('#clear-search');
+    const sortSelect = document.querySelector('#sort-select');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const counterDisplay = document.querySelector('#recipe-counter');
+
+    // --- CORE LOGIC ---
+
+    const saveFavorites = () => {
+        localStorage.setItem('recipeFavorites', JSON.stringify(state.favorites));
+    };
+
+    const toggleFavorite = (id) => {
+        const recipeId = parseInt(id);
+        const index = state.favorites.indexOf(recipeId);
+        
+        if (index === -1) {
+            state.favorites.push(recipeId);
+        } else {
+            state.favorites.splice(index, 1);
+        }
+        
+        saveFavorites();
+        updateDisplay();
+    };
+
+    // Functional Search
+    const applySearch = (recipes) => {
+        if (!state.searchQuery) return recipes;
+        const query = state.searchQuery.toLowerCase().trim();
+
+        return recipes.filter(recipe => {
+            const inTitle = recipe.title.toLowerCase().includes(query);
+            const inIngredients = recipe.ingredients.some(ing => ing.toLowerCase().includes(query));
+            return inTitle || inIngredients;
+        });
+    };
+
+    const updateDisplay = () => {
+        // 1. Search
+        let processed = applySearch([...state.recipes]);
+
+        // 2. Filter
+        if (state.currentFilter === 'favorites') {
+            processed = processed.filter(r => state.favorites.includes(r.id));
+        } else if (state.currentFilter !== 'all') {
+            processed = processed.filter(r => r.category === state.currentFilter);
+        }
+
+        // 3. Sort
+        processed.sort((a, b) => {
+            if (state.currentSort === 'time-low') return a.time - b.time;
+            if (state.currentSort === 'time-high') return b.time - a.time;
+            return b.id - a.id; // Newest
+        });
+
+        // 4. Update Counter
+        counterDisplay.textContent = `Showing ${processed.length} of ${state.recipes.length} recipes`;
+
+        renderRecipes(processed);
+    };
+
+    // --- UI RENDERING ---
+    const createCard = (recipe) => {
+        const isFav = state.favorites.includes(recipe.id);
+        return `
+            <div class="recipe-card">
+                <button class="fav-btn ${isFav ? 'active' : ''}" data-id="${recipe.id}">
+                    ${isFav ? '❤️' : '🤍'}
+                </button>
+                <h3>${recipe.title}</h3>
+                <p>${recipe.description}</p>
+                <div class="tags">
+                    <span>⏱️ ${recipe.time} mins</span>
+                </div>
+                </div>
+        `;
+    };
+
+    const renderRecipes = (list) => {
+        container.innerHTML = list.map(createCard).join('');
+    };
+
+    // --- EVENT HANDLERS ---
+    let debounceTimer;
+    const handleSearch = (e) => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            state.searchQuery = e.target.value;
+            clearSearchBtn.style.display = e.target.value ? 'block' : 'none';
+            updateDisplay();
+        }, 300);
+    };
+
+    const setupEventListeners = () => {
+        searchInput.addEventListener('input', handleSearch);
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            state.searchQuery = '';
+            clearSearchBtn.style.display = 'none';
+            updateDisplay();
+        });
+
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('fav-btn')) {
+                toggleFavorite(e.target.dataset.id);
+            }
+        });
+
+        // Add listeners for Sort and Filter buttons here...
+    };
+
+    // --- INIT ---
+    const init = async () => {
+        // Mock data or fetch() call
+        state.recipes = [ /* Your 8 recipe objects here */ ];
+        setupEventListeners();
+        updateDisplay();
+        console.log("RecipeJS Initialized 🚀");
+    };
+
+    init();
+})();
