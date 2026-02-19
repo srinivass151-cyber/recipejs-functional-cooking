@@ -102,3 +102,71 @@ const renderRecipes = (recipesToRender) => {
 // 5. Initialize the App
 console.log('Total recipes loaded:', recipes.length);
 renderRecipes(recipes);
+// --- STATE MANAGEMENT ---
+let currentFilter = 'all';
+let currentSort = 'none';
+
+// --- DOM SELECTION ---
+const filterButtons = document.querySelectorAll('.filter-btn');
+const sortButtons = document.querySelectorAll('.sort-btn');
+
+// --- PURE FILTER FUNCTIONS ---
+const filterByDifficulty = (recipes, level) => recipes.filter(r => r.difficulty === level);
+const filterByQuickTime = (recipes) => recipes.filter(r => r.time < 30);
+
+const applyFilter = (recipes, filterType) => {
+    switch(filterType) {
+        case 'easy': return filterByDifficulty(recipes, 'easy');
+        case 'medium': return filterByDifficulty(recipes, 'medium');
+        case 'hard': return filterByDifficulty(recipes, 'hard');
+        case 'quick': return filterByQuickTime(recipes);
+        default: return recipes;
+    }
+};
+
+// --- PURE SORT FUNCTIONS ---
+const applySort = (recipes, sortType) => {
+    const recipesCopy = [...recipes]; // Create copy to avoid mutation
+    if (sortType === 'name') {
+        return recipesCopy.sort((a, b) => a.title.localeCompare(b.title));
+    } else if (sortType === 'time') {
+        return recipesCopy.sort((a, b) => a.time - b.time);
+    }
+    return recipesCopy;
+};
+
+// --- UI UPDATE ENGINE ---
+const updateDisplay = () => {
+    let result = applyFilter(recipes, currentFilter);
+    result = applySort(result, currentSort);
+    
+    renderRecipes(result);
+    updateActiveButtons();
+    console.log(`Displaying ${result.length} recipes (Filter: ${currentFilter}, Sort: ${currentSort})`);
+};
+
+// --- HELPERS & EVENT LISTENERS ---
+const updateActiveButtons = () => {
+    filterButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === currentFilter));
+    sortButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.sort === currentSort));
+};
+
+const setupEventListeners = () => {
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentFilter = btn.dataset.filter;
+            updateDisplay();
+        });
+    });
+
+    sortButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentSort = btn.dataset.sort;
+            updateDisplay();
+        });
+    });
+};
+
+// --- INITIALIZE ---
+setupEventListeners();
+updateDisplay(); // Replaces the old renderRecipes(recipes)

@@ -104,3 +104,49 @@ main {
     background-color: #f8d7da;
     color: #721c24;
 }
+/* Controls Section */
+.controls {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: center;
+}
+
+.filter-group, .sort-group {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.controls h3 {
+    font-size: 1rem;
+    color: #666;
+    margin-right: 0.5rem;
+}
+
+/* Button Styling */
+.filter-btn, .sort-btn {
+    padding: 0.5rem 1rem;
+    border: 2px solid #667eea;
+    background: transparent;
+    color: #667eea;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.filter-btn:hover, .sort-btn:hover {
+    background: #f0f2ff;
+}
+
+.filter-btn.active, .sort-btn.active {
+    background: #667eea;
+    color: white;
+}
