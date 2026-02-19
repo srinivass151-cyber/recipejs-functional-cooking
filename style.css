@@ -150,3 +150,57 @@ main {
     background: #667eea;
     color: white;
 }
+/* --- Part 3: Expandable Sections --- */
+.details-container {
+    display: none; /* Hidden by default */
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+    text-align: left;
+}
+
+.details-container.visible {
+    display: block; /* Shown when toggled */
+}
+
+.toggle-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.toggle-btn {
+    flex: 1;
+    padding: 0.4rem;
+    font-size: 0.8rem;
+    background: #f0f2ff;
+    border: 1px solid #667eea;
+    color: #667eea;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.toggle-btn:hover {
+    background: #667eea;
+    color: white;
+}
+
+/* Recursive Step Styling */
+.steps-list {
+    list-style-type: decimal;
+    padding-left: 1.2rem;
+}
+
+.substeps-list {
+    list-style-type: none;
+    padding-left: 1rem;
+    border-left: 2px solid #667eea;
+    margin: 0.5rem 0;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.substeps-list li::before {
+    content: "↳ ";
+    color: #667eea;
+}

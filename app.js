@@ -170,3 +170,132 @@ const setupEventListeners = () => {
 // --- INITIALIZE ---
 setupEventListeners();
 updateDisplay(); // Replaces the old renderRecipes(recipes)
+const RecipeApp = (() => {
+    // --- PRIVATE DATA (Internal) ---
+    const recipes = [
+        {
+            id: 1,
+            title: "Classic Spaghetti Carbonara",
+            time: 25,
+            difficulty: "easy",
+            description: "A creamy Italian pasta dish.",
+            category: "pasta",
+            ingredients: ["200g Spaghetti", "100g Pancetta", "2 Large Eggs", "50g Pecorino Cheese"],
+            steps: [
+                "Boil a large pot of salted water.",
+                {
+                    text: "Prepare the sauce base",
+                    substeps: ["Whisk eggs in a bowl", "Grate cheese into eggs", "Add black pepper"]
+                },
+                "Fry pancetta until crisp.",
+                "Combine pasta with egg mixture and pancetta."
+            ]
+        },
+        {
+            id: 2,
+            title: "Chicken Tikka Masala",
+            time: 45,
+            difficulty: "medium",
+            description: "Spiced tomato-based chicken curry.",
+            category: "curry",
+            ingredients: ["500g Chicken", "200ml Yogurt", "1 Onion", "Spices"],
+            steps: [
+                "Marinate chicken in yogurt and spices for 30 mins.",
+                "Sauté chopped onions until golden.",
+                {
+                    text: "Make the curry gravy",
+                    substeps: [
+                        "Add tomato puree",
+                        {
+                            text: "Simmer spices",
+                            substeps: ["Add Garam Masala", "Add Turmeric"]
+                        }
+                    ]
+                },
+                "Add chicken and cook through."
+            ]
+        }
+        // ... Add ingredients and steps to your other 6 recipes here!
+    ];
+
+    let currentFilter = 'all';
+    let currentSort = 'none';
+    const recipeContainer = document.querySelector('#recipe-container');
+
+    // --- PRIVATE FUNCTIONS ---
+
+    // RECURSION: Handles nested steps
+    const renderSteps = (steps) => {
+        return `<ul class="steps-list">
+            ${steps.map(step => {
+                if (typeof step === 'string') {
+                    return `<li>${step}</li>`;
+                } else {
+                    // Recursive call for substeps
+                    return `<li>
+                        <strong>${step.text}</strong>
+                        <div class="substeps-list">${renderSteps(step.substeps)}</div>
+                    </li>`;
+                }
+            }).join('')}
+        </ul>`;
+    };
+
+    const createRecipeCard = (recipe) => {
+        return `
+            <div class="recipe-card">
+                <h3>${recipe.title}</h3>
+                <div class="recipe-meta">
+                    <span>⏱️ ${recipe.time} min</span>
+                    <span class="difficulty ${recipe.difficulty}">${recipe.difficulty}</span>
+                </div>
+                <p>${recipe.description}</p>
+                
+                <div class="toggle-group">
+                    <button class="toggle-btn" data-id="${recipe.id}" data-type="ingredients">Ingredients</button>
+                    <button class="toggle-btn" data-id="${recipe.id}" data-type="steps">Steps</button>
+                </div>
+
+                <div id="ingredients-${recipe.id}" class="details-container">
+                    <strong>Ingredients:</strong>
+                    <ul>${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}</ul>
+                </div>
+                <div id="steps-${recipe.id}" class="details-container">
+                    <strong>Cooking Instructions:</strong>
+                    ${renderSteps(recipe.steps)}
+                </div>
+            </div>
+        `;
+    };
+
+    // EVENT DELEGATION: One listener for all buttons
+    const handleToggle = (e) => {
+        if (!e.target.classList.contains('toggle-btn')) return;
+
+        const id = e.target.dataset.id;
+        const type = e.target.dataset.type;
+        const container = document.querySelector(`#${type}-${id}`);
+        
+        container.classList.toggle('visible');
+        e.target.innerText = container.classList.contains('visible') ? `Hide ${type}` : `Show ${type}`;
+    };
+
+    const updateDisplay = () => {
+        // ... (Reuse your applyFilter and applySort logic from Part 2 here)
+        const filtered = recipes.filter(r => currentFilter === 'all' || r.difficulty === currentFilter);
+        recipeContainer.innerHTML = filtered.map(createRecipeCard).join('');
+    };
+
+    // --- PUBLIC API ---
+    return {
+        init: () => {
+            console.log("RecipeApp initializing...");
+            recipeContainer.addEventListener('click', handleToggle);
+            // Setup filter/sort listeners here (similar to Part 2)
+            updateDisplay();
+        }
+    };
+})();
+
+// Start the app
+RecipeApp.init();
